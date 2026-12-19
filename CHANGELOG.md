@@ -12,6 +12,7 @@
 - A foreground workflow moved to the background now shows in the workflow widget: at once, or within a second of closing `/workflow` or `/agents` when it was moved from there. Before, the widget stayed hidden until some agent, phase, or subagent changed state.
 - A run whose terminal state could not be written to `state.json` (for example after the machine slept) no longer ends as `already_terminal` in `workflow_stop` while `workflow_status` and `state.json` still say `running` with an active shell. The write is retried once, so `workflow_stop` still cancels the in-flight shell and the run reaches `stopped`, `completed`, or `failed` on disk; a failing event or update notification after a successful write no longer fails the run. If the write keeps failing, `workflow_stop` still cancels the run's work and then fails with an error naming the `state.json` write, `workflow_status` keeps reporting what `state.json` says, and an ended run is no longer treated as active; calling `workflow_stop` again once the write works persists the terminal state. A run whose result was saved stays `completed` in that case instead of ending as `failed`, and the error reported when the write keeps failing says the run is parked and that `workflow_stop` with its run id persists the terminal state once `state.json` is writable; that repair then delivers the run's saved result, or its failure notice, once.
 - `/agents` in a host whose custom components get no terminal of their own (PiG) says once that the agents workspace cannot open there, instead of throwing out of the command and taking down the extensions process with it.
+- Provider-error recovery now resolves a selected virtual `workflow/<alias>` model to its physical provider target before creating the retry session (#378).
 
 ## [6.4.0] - 2026-11-16
 
@@ -65,7 +66,6 @@
 
 ### Fixes
 
-- Provider-error recovery now resolves a selected virtual `workflow/<alias>` model to its physical provider target before creating the retry session (#378).
 - Stopping a run (`workflow_stop`, `/workflow`) while one of its agents waits on the provider error dialog (Retry, Change model, Abort workflow) no longer waits for an answer: the attempt ends as cancelled and the dialog closes, as does Pi's searchable model picker opened from "Change model", so the next agent's provider error dialog is no longer held behind it.
 - The workflow widget no longer repaints every 125 ms: one tick a second, only while background work is live, moves its spinner and clocks, and Pi's renders on keystrokes and streamed tokens read no run file; an interrupted, paused, or budget-exhausted run, which nothing ticks, shows the runtime it recorded, as `/agents` does (#336).
 - A failed run releases its retry lineage before its `failed` state becomes visible, so a `workflow_retry` issued as soon as the state reads `failed` is no longer rejected with "An active retry already owns lineage".
