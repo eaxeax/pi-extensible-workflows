@@ -4,6 +4,7 @@
 ### New capabilities
 
 - Workflow agent and `subagents_run` child sessions are now listed in a process-wide `Symbol.for("pi.sessionParents")` map from the child's Pi session id to the owning root Pi session id while they exist, so a provider can tell which sessions are sub-agents of which. The extension reads it only to resolve a nested run to its root session, and nothing changes for the child.
+- The interrupted workflows prompt at session start offers "Stop" (one run) or "Stop all": the runs are marked stopped instead of resumed, keep their state and history, and no longer show in the background widget or in the prompt at the next start.
 
 ### Fixes
 
