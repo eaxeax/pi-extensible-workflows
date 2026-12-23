@@ -1293,9 +1293,10 @@ export const openAgentsWorkspace: OpenAgentsWorkspace = async (ctx, options) => 
         // A host whose custom component gets no terminal to hand over (PiG gives width, height, a terminal of columns and rows,
         // requestRender, setFocus and the overlay calls) cannot show the workspace: refused here, before Pi's TUI is stopped, so leaving
         // starts nothing that does not exist.
-        const host = parent as { readonly stop?: unknown; readonly start?: unknown; readonly renderNow?: unknown; readonly terminal?: { readonly start?: unknown } };
-        if (typeof host.stop !== "function" || typeof host.start !== "function" || typeof host.renderNow !== "function" || typeof host.terminal?.start !== "function") {
-          throw new Error("this host does not hand an extension its terminal (ctx.ui.custom gives no stop, start or terminal.start), and the workspace needs it");
+        const host = parent as { readonly stop?: unknown; readonly start?: unknown; readonly renderNow?: unknown; readonly terminal?: { readonly start?: unknown; readonly hideCursor?: unknown; readonly showCursor?: unknown } };
+        if (typeof host.stop !== "function" || typeof host.start !== "function" || typeof host.renderNow !== "function" || typeof host.terminal?.start !== "function"
+          || typeof host.terminal.hideCursor !== "function" || typeof host.terminal.showCursor !== "function") {
+          throw new Error("this host does not hand an extension its terminal (ctx.ui.custom gives no stop, start or whole terminal), and the workspace needs it");
         }
         stopped = true;
         parent.stop({ preserveScreen: true });
